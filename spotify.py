@@ -63,7 +63,7 @@ def spotify(path: str, method: str = "GET", **kwargs):
             _pause(retry + 1)
             continue
         if response.status_code == 401 and attempt == 0:
-            (common.CACHE / "spotify_token.json").unlink(missing_ok=True)
+            Path(auth.cache_handler.cache_path).unlink(missing_ok=True)
             continue
         if response.status_code >= 500:
             time.sleep(2**attempt)
