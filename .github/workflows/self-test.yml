@@ -1,0 +1,14 @@
+name: self-test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run offline self-tests
+        run: ./transfer-my-music --self-test
