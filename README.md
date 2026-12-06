@@ -87,7 +87,7 @@ they require additional scopes.
 ### Yandex Music
 
 No manual token is needed. The first run prints a verification URL and code (`ya.ru/device`);
-the token is cached in `~/.cache/yandex2spotify/yandex_token`.
+the token is cached in `~/.cache/transfer-my-music/yandex_token`.
 
 ### YouTube Music
 
@@ -118,12 +118,12 @@ DEEZER_APP_SECRET=...
 ```
 
 The first Deezer run opens a browser. The token is cached in
-`~/.cache/yandex2spotify/deezer_token.json`.
+`~/.cache/transfer-my-music/deezer_token.json`.
 
 ### Tidal
 
 `tidalapi` uses Tidal's OAuth device flow. The first run prints a link; open it and confirm.
-The session is cached in `~/.cache/yandex2spotify/tidal_session.json`. To use your own Tidal
+The session is cached in `~/.cache/transfer-my-music/tidal_session.json`. To use your own Tidal
 application, set `TIDAL_CLIENT_ID` and `TIDAL_CLIENT_SECRET`.
 
 ## Usage
@@ -189,7 +189,8 @@ List available playlists first:
    names.
 4. **Write** in batches: Spotify 40 URIs per request for Liked Songs and 100 for playlists;
    YouTube Music, Deezer and Tidal use 100 items per request.
-5. **Record misses** in `not_found*.txt` and keep matched Spotify IDs in a local cache.
+5. **Record misses** in `not_found*.txt` and keep matched Spotify IDs in
+   `~/.cache/transfer-my-music/spotify_matches.json`.
 
 ## Limitations
 
@@ -211,10 +212,12 @@ List available playlists first:
 
 ## Security and privacy
 
-- `.env`, `browser.json`, `oauth.json`, tokens and transfer logs are excluded from git.
+- OAuth tokens are cached under `~/.cache/transfer-my-music/`. Existing caches from the old
+  `~/.cache/yandex2spotify/` directory are migrated automatically on first run.
+- `.env` (client secrets), `browser.json`/`oauth.json` (YouTube cookies) and transfer logs stay in
+  the project directory and are excluded from git.
 - Browser cookies for YouTube Music are equivalent to account access. Keep `browser.json`
   private and never paste it into chat or issues.
-- All tokens stay on the local machine under `~/.cache/yandex2spotify/`.
 
 ## Project structure
 

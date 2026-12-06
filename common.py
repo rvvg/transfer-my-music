@@ -6,7 +6,21 @@ import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
 
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "yandex2spotify"
+def _cache_dir() -> Path:
+    root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    current = root / "transfer-my-music"
+    legacy = root / "yandex2spotify"
+    if current.exists():
+        return current
+    if legacy.exists():
+        try:
+            legacy.rename(current)  # one-time migration from the old project name
+        except OSError:
+            pass
+    return current if current.exists() else legacy
+
+
+CACHE = _cache_dir()
 
 _NOISE = re.compile(
     r"(?i)\b(feat\.?|ft\.?|featuring|with|prod\.?|\d{4}\s+remaster(ed)?(\s+version)?|"
