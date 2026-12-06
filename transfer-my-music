@@ -1,0 +1,165 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["ytmusicapi>=1.12", "spotipy>=2.26", "yandex-music>=3", "tidalapi>=0.8"]
+# ///
+"""Transfer liked tracks or playlists between music services.
+
+Examples:
+    ./transfer-my-music --from yandex --to spotify
+    ./transfer-my-music --from spotify --to youtube
+    ./transfer-my-music --from yandex,spotify --to deezer
+    ./transfer-my-music --from spotify --from-playlist "Road trip" --to tidal --to-playlist "Road trip"
+    ./transfer-my-music --list-playlists --from spotify
+"""
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import requests
+from yandex_music.exceptions import YandexMusicError
+from ytmusicapi.exceptions import YTMusicError
+
+import deezer
+import spotify2ytmusic
+import tidal
+import yandex2spotify
+
+LABELS = {
+    "yandex": "Yandex Music",
+    "spotify": "Spotify",
+    "youtube": "YouTube Music",
+    "deezer": "Deezer",
+    "tidal": "Tidal",
+}
+
+
+def parse_sources(value: str, parser: argparse.ArgumentParser) -> list[str]:
+    if value == "all":
+        return list(LABELS)
+    if value == "both":
+        return ["yandex", "spotify"]
+    sources = [part.strip() for part in value.split(",") if part.strip()]
+    unknown = set(sources) - set(LABELS)
+    if unknown:
+        parser.error(f"unknown source(s): {', '.join(sorted(unknown))}")
+    return list(dict.fromkeys(sources))
+
+
+def read_source(service: str, playlist: str | None) -> list[dict]:
+    if service == "spotify":
+        return spotify2ytmusic.read_spotify_playlist(playlist) if playlist else spotify2ytmusic.read_spotify()
+    if service == "yandex":
+        return yandex2spotify.read_yandex_playlist(playlist) if playlist else yandex2spotify.read_yandex()
+    if service == "youtube":
+        return spotify2ytmusic.read_youtube_playlist(playlist) if playlist else spotify2ytmusic.read_youtube_liked()
+    if service == "deezer":
+        return deezer.read_playlist(playlist) if playlist else deezer.read_liked()
+    return tidal.read_playlist(playlist) if playlist else tidal.read_liked()
+
+
+def list_playlists(service: str) -> None:
+    print(f"\n{LABELS[service]} playlists:")
+    if service == "spotify":
+        yandex2spotify.list_spotify_playlists()
+    elif service == "yandex":
+        yandex2spotify.list_yandex_playlists()
+    elif service == "youtube":
+        spotify2ytmusic.list_youtube_playlists()
+    elif service == "deezer":
+        deezer.list_playlists()
+    else:
+        tidal.list_playlists()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        prog="transfer-my-music",
+        description="Transfer music between Yandex Music, Spotify, YouTube Music, Deezer and Tidal",
+    )
+    parser.add_argument("--from", dest="source",
+                        help="yandex, spotify, youtube, deezer, tidal, both or all (comma-separated)")
+    parser.add_argument("--to", dest="target", choices=["spotify", "youtube", "deezer", "tidal"],
+                        help="destination service")
+    parser.add_argument("--from-playlist", metavar="NAME_OR_ID",
+                        help="read this playlist instead of liked tracks (requires one --from service)")
+    parser.add_argument("--to-playlist", metavar="NAME_OR_ID",
+                        help="write to this playlist instead of liked songs/default playlist")
+    parser.add_argument("--list-playlists", action="store_true",
+                        help="list playlists for --from (or --to) and exit")
+    parser.add_argument("--dry-run", action="store_true", help="show what would be added without writing")
+    parser.add_argument("--limit", type=int, default=0, help="process only the first N tracks")
+    parser.add_argument("--workers", type=int, default=5, help="parallel Spotify searches (default: 5)")
+    parser.add_argument("--name", default=None,
+                        help="playlist name for YouTube Music/Deezer/Tidal when --to-playlist is omitted")
+    parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+
+    if args.self_test:
+        yandex2spotify.self_test()
+        spotify2ytmusic.self_test()
+        deezer.self_test()
+        tidal.self_test()
+        return
+
+    spotify2ytmusic.load_env(Path(__file__).with_name(".env"))
+
+    if args.list_playlists:
+        if not args.source and not args.target:
+            parser.error("--list-playlists needs --from or --to")
+        services = parse_sources(args.source, parser) if args.source else [args.target]
+        for service in services:
+            list_playlists(service)
+        return
+
+    if not args.source or not args.target:
+        parser.error("both --from and --to are required")
+
+    sources = parse_sources(args.source, parser)
+    if args.target in sources:
+        sources.remove(args.target)
+    if not sources:
+        parser.error("source and destination are the same")
+    if args.from_playlist and len(sources) != 1:
+        parser.error("--from-playlist requires exactly one source service")
+
+    tracks: list[dict] = []
+    for service in sources:
+        tracks += read_source(service, args.from_playlist)
+
+    tracks = spotify2ytmusic.dedupe_tracks(tracks)
+    if args.limit:
+        tracks = tracks[: args.limit]
+    print(f"Unique tracks: {len(tracks)}.", file=sys.stderr)
+
+    name = args.name or "From " + " & ".join(LABELS[s] for s in sources)
+    target_playlist = args.to_playlist
+
+    if args.target == "spotify":
+        yandex2spotify.write_spotify(tracks, args.dry_run, args.workers, target_playlist)
+    elif args.target == "youtube":
+        spotify2ytmusic.write_youtube(tracks, name, args.dry_run, target_playlist)
+    elif args.target == "deezer":
+        deezer.write_playlist(tracks, name, args.dry_run, target_playlist)
+    else:
+        tidal.write_playlist(tracks, name, args.dry_run, target_playlist)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("\nInterrupted.")
+    except yandex2spotify.SpotifyQuotaError as e:
+        reset = time.strftime("%Y-%m-%d %H:%M", time.localtime(time.time() + e.seconds))
+        sys.exit(f"Spotify quota exhausted. Retry after {reset}.")
+    except YandexMusicError as e:
+        sys.exit(f"Yandex Music error: {e}")
+    except YTMusicError as e:
+        sys.exit(f"YouTube Music error: {e}")
+    except requests.RequestException as e:
+        sys.exit(f"Network error: {e}")
+    except Exception as e:
+        sys.exit(f"Error: {e}")

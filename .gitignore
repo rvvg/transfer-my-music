@@ -1,0 +1,13 @@
+.env
+.DS_Store
+__pycache__/
+.venv/
+*.pyc
+browser.json
+oauth.json
+not_found.txt
+not_found_spotify.txt
+not_found_youtube.txt
+not_found_deezer.txt
+not_found_tidal.txt
+yt-transfer*.log
