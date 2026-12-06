@@ -1,5 +1,22 @@
 # transfer-my-music
 
+<p align="center">
+  <a href="https://music.yandex.ru"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Yandex_Music_icon.svg" width="36" alt="Yandex Music" title="Yandex Music"></a>
+  &nbsp;&nbsp;
+  <a href="https://open.spotify.com"><img src="https://cdn.simpleicons.org/spotify/1DB954" width="36" alt="Spotify" title="Spotify"></a>
+  &nbsp;&nbsp;
+  <a href="https://music.youtube.com"><img src="https://cdn.simpleicons.org/youtubemusic/FF0000" width="36" alt="YouTube Music" title="YouTube Music"></a>
+  &nbsp;&nbsp;
+  <a href="https://www.deezer.com"><img src="https://cdn.simpleicons.org/deezer/A238FF" width="36" alt="Deezer" title="Deezer"></a>
+  &nbsp;&nbsp;
+  <a href="https://tidal.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/tidal/FFFFFF">
+      <img src="https://cdn.simpleicons.org/tidal/000000" width="36" alt="Tidal" title="Tidal">
+    </picture>
+  </a>
+</p>
+
 A command-line tool for moving liked tracks and playlists between **Yandex Music, Spotify,
 YouTube Music, Deezer and Tidal**.
 
