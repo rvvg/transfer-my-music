@@ -131,17 +131,18 @@ application, set `TIDAL_CLIENT_ID` and `TIDAL_CLIENT_SECRET`.
 
 `--from-playlist` and `--to-playlist` accept a playlist name or ID. A name is matched
 case-insensitively; for destinations, the playlist is created if it does not exist.
+`"Playlists"` below is just an example name.
 
 ```sh
-# Spotify playlist -> Tidal playlist with the same name
+# Spotify playlist -> Tidal playlist
 ./transfer-my-music \
-  --from spotify --from-playlist "Road trip" \
-  --to tidal --to-playlist "Road trip"
+  --from spotify --from-playlist "Playlists" \
+  --to tidal --to-playlist "Playlists"
 
 # YouTube Music playlist -> Spotify playlist
 ./transfer-my-music \
-  --from youtube --from-playlist "From Yandex & Spotify" \
-  --to spotify --to-playlist "Imported"
+  --from youtube --from-playlist "Playlists" \
+  --to spotify --to-playlist "Playlists"
 ```
 
 List available playlists first:
