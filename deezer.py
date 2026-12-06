@@ -11,8 +11,8 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 import requests
 
-import spotify2ytmusic as s2y
-from spotify2ytmusic import CACHE, clean_title, pick_match, track_key
+import common
+from common import CACHE, clean_title, pick_match, track_key
 
 API = "https://api.deezer.com"
 AUTH_URL = "https://connect.deezer.com/oauth/auth.php"
@@ -26,7 +26,7 @@ def _redirect_uri() -> str:
 
 
 def _app() -> tuple[str, str]:
-    s2y.load_env(Path(__file__).with_name(".env"))
+    common.load_env(Path(__file__).with_name(".env"))
     app_id = os.environ.get("DEEZER_APP_ID")
     secret = os.environ.get("DEEZER_APP_SECRET")
     if not app_id or not secret:

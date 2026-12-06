@@ -204,8 +204,10 @@ List available playlists first:
 | File | Purpose |
 |---|---|
 | `transfer-my-music` | CLI and service dispatcher (PEP 723 script). |
-| `yandex2spotify.py` | Yandex Music source, Spotify source/destination, matching. |
-| `spotify2ytmusic.py` | YouTube Music source/destination, shared matching helpers. |
+| `common.py` | Shared matching, transliteration, env loading and cache path. |
+| `spotify.py` | Spotify source/destination (liked songs and playlists). |
+| `yandex.py` | Yandex Music source (liked tracks and playlists). |
+| `youtube.py` | YouTube Music source/destination (liked songs and playlists). |
 | `deezer.py` | Deezer source/destination. |
 | `tidal.py` | Tidal source/destination. |
 | `yt_auth_from_curl.py` | Builds `browser.json` from a DevTools cURL copy. |

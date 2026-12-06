@@ -6,15 +6,15 @@ from pathlib import Path
 
 from tidalapi import Config, Session, Track as TidalTrack
 
-import spotify2ytmusic as s2y
-from spotify2ytmusic import CACHE, clean_title, pick_match, track_key
+import common
+from common import CACHE, clean_title, pick_match, track_key
 
 SESSION_FILE = CACHE / "tidal_session.json"
 CHUNK = 100
 
 
 def _session() -> Session:
-    s2y.load_env(Path(__file__).with_name(".env"))
+    common.load_env(Path(__file__).with_name(".env"))
     config = Config()
     if os.environ.get("TIDAL_CLIENT_ID"):
         config.client_id = os.environ["TIDAL_CLIENT_ID"]
